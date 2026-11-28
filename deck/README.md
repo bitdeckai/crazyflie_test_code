@@ -27,7 +27,7 @@ $env:CFLIB_URI = "radio://0/80/2M/E7E7E7E7E7"
 | Active Marker | `python .\deck\Active_marker_deck\active_marker_basic_test.py` | `activeMarker.mode`、`i2cOk`、`btSns`、恢复日志 |
 | Motion Capture Marker | `python .\deck\Motion_capture_marker_deck\motion_capture_marker_basic_test.py` | `activeMarker.mode = 3`、`i2cOk`、`btSns` |
 | Loco Positioning | `python .\deck\Loco_positioning_deck\loco_basic_test.py` | `loco.mode`、`ranging.state`、`deckStatus.bcLoco` |
-| Lighthouse Positioning | `python .\deck\Lighthouse_positioning_deck\lighthouse_basic_test.py` | `frames/s`、`visible_base_stations` |
+| Lighthouse Positioning | `python .\deck\Lighthouse_positioning_deck\lighthouse_basic_test.py` | `frames/s`、`visible_base_stations`、`sensor_widths`、`sensor_changed` |
 | BigQuad | `python .\deck\BigQuad_deck\bigquad_basic_test.py` | `BigQuad deck detected`、`V/I/P` 电源监测日志 |
 | Buzzer | `python .\deck\Buzzer_deck\buzzer_basic_test.py` | `Buzzer Deck detected` |
 | Qi 1.2 Charger | `python .\deck\Qi_1_2_charger_deck\qi_1_2_charger_basic_test.py` | `deck.*` 标志输出与供电行为 |
@@ -124,9 +124,13 @@ mode=2 | ranging.state=3 | deckStatus=0
 
 ```text
 Lighthouse test started. Ctrl+C to stop.
-frames/s= 58 | visible_base_stations=1,2
-frames/s= 61 | visible_base_stations=1,2
+frames/s= 58 | visible_base_stations=2,3 | sensor_widths=S0=120 S1=118 S2=124 S3=119 | sensor_changed=S0,S1,S2,S3
 ```
+
+`visible_base_stations` 是基站编号，`S0`–`S3` 才是 Deck 上的接收器。
+`sensor_widths` 是本秒最后采样到的四路脉冲宽度；`sensor_changed` 列出观察到读数变为非零新值的通道。
+宽度是固件保留的最后读数，不变不等于没收到新脉冲，也不能据此判断某个基站的四路角度均有效。
+`no_samples` 表示本秒未收到宽度日志；若固件不提供 `lighthouse.width0`–`width3`，脚本会提示并继续显示基站统计。
 
 ### 11) BigQuad：bigquad_basic_test.py
 
