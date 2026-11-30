@@ -26,7 +26,7 @@ $env:CFLIB_URI = "radio://0/80/2M/E7E7E7E7E7"
 | Micro SD | `python .\deck\Micro_SD_card_deck\micro_sd_basic_test.py` | `usd.canLog`、`usd.logging`、`spiWrBps/spiReBps/fatWrBps` |
 | Active Marker | `python .\deck\Active_marker_deck\active_marker_basic_test.py` | `activeMarker.mode`、`i2cOk`、`btSns`、恢复日志 |
 | Motion Capture Marker | `python .\deck\Motion_capture_marker_deck\motion_capture_marker_basic_test.py` | `activeMarker.mode = 3`、`i2cOk`、`btSns` |
-| Loco Positioning | `python .\deck\Loco_positioning_deck\loco_basic_test.py` | `loco.mode`、`ranging.state`、`deckStatus.bcLoco` |
+| Loco Positioning | `python .\deck\Loco_positioning_deck\loco_basic_test.py` | `deck.bcLoco`、`loco.mode`、TWR 距离或 TDoA 距离差（视固件支持） |
 | Lighthouse Positioning | `python .\deck\Lighthouse_positioning_deck\lighthouse_basic_test.py` | `frames/s`、`visible_base_stations`、`sensor_widths`、`sensor_changed` |
 | BigQuad | `python .\deck\BigQuad_deck\bigquad_basic_test.py` | `BigQuad deck detected`、`V/I/P` 电源监测日志 |
 | Buzzer | `python .\deck\Buzzer_deck\buzzer_basic_test.py` | `Buzzer Deck detected` |
@@ -115,10 +115,18 @@ Restored activeMarker.mode = 0
 ### 9) Loco Positioning：loco_basic_test.py
 
 ```text
+deck.bcLoco=1
 Loco test started. Ctrl+C to stop.
-mode=2 | ranging.state=1 | deckStatus=0
-mode=2 | ranging.state=3 | deckStatus=0
+mode=1 | ranging.state=3 | A0=2.41 m | A1=3.08 m | A2=N/A | A3=N/A | A4=N/A | A5=N/A | A6=N/A | A7=N/A
 ```
+
+`deck.bcLoco=1` 只表示固件已识别到 Deck。脚本根据实际运行模式选择输出，不修改模式，也不解锁电机。多个日志包收到后合并到同一行，包内读数不保证严格同步。
+
+- **TWR (`mode=1`)**：`A0`、`A1` 等是固件 `ranging.distanceN` 报告的直接距离（米）。值无效或 `ranging.state` 位掩码未标记该锚点时显示 `N/A`；缺少位掩码时无法判断读数是否过期。
+- **TDoA2 (`mode=2`)**：例如 `delta(A0,A1)=-0.42 m`，保留 `tdoa2.d0-1` 等日志的正负号，只显示固件提供的锚点对。
+- **TDoA3 (`mode=3`)**：`tdoaEngine.tdoa` 提供一个锚点对的距离差；编号取自启动时读取的 `tdoaEngine.logId` 和 `tdoaEngine.logOthrId`。测试期间若修改这两个参数，请重启脚本。
+
+距离和距离差日志可能保留上一次读数。若当前模式没有可用的测距日志，脚本会提示，不会用坐标估算代替。
 
 ### 10) Lighthouse Positioning：lighthouse_basic_test.py
 

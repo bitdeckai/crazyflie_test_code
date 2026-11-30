@@ -31,6 +31,10 @@ $env:CFLIB_URI = "radio://0/80/2M/E7E7E7E701"
 - 见 `deck/README.md`
 - deck 日志示例在 `deck/README.md` 的“各脚本测试日志示例”章节
 
+## Crazyflie 集群地面测试
+
+见 [swarm/README.md](./swarm/README.md)：并行连接多台 Crazyflie，读取各机电压和位置估计，不解锁电机。
+
 ## Crazyradio 基础测试
 
 已提供脚本：
