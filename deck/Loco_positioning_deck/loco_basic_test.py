@@ -11,6 +11,7 @@ PowerShell 示例：
 
 说明：脚本只读取数据，不切换模式或解锁电机。请先配置锚点和
 Crazyflie，使其使用相同的测距模式。
+测距结果按列对齐，无效值显示为 N/A。
 
 数据判定参考：
 
@@ -28,6 +29,11 @@ Crazyflie，使其使用相同的测距模式。
 import logging
 from math import isfinite
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / 'cf_safe.py').exists())))
+import cf_safe  # noqa: E402,F401
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
 from cflib.crazyflie.log import LogConfig
@@ -87,25 +93,25 @@ def format_sample(data, tdoa3_pair=None):
     state = data.get('ranging.state')
     fields = [f'mode={mode}']
     if state is not None:
-        fields.append(f'ranging.state={state}')
+        fields.append(f'ranging.state={state:3d}')
     if mode == TWR_MODE:
         for anchor, name in enumerate(RANGE_VARIABLES):
             if name in data:
                 distance = data[name]
                 available = isfinite(distance) and distance > 0 and (state is None or state & (1 << anchor))
                 value = f'{distance:.2f} m' if available else 'N/A'
-                fields.append(f'A{anchor}={value}')
+                fields.append(f'A{anchor}={value:>7}')
     elif mode == TDOA2_MODE:
         for name, (a, b) in TDOA2_VARIABLES.items():
             if name in data:
                 delta = data[name]
                 value = f'{delta:+.2f} m' if isfinite(delta) else 'N/A'
-                fields.append(f'delta(A{a},A{b})={value}')
+                fields.append(f'delta(A{a},A{b})={value:>8}')
     elif mode == TDOA3_MODE and TDOA3_VARIABLE in data:
         delta = data[TDOA3_VARIABLE]
         value = f'{delta:+.2f} m' if isfinite(delta) else 'N/A'
         label = f'delta(A{tdoa3_pair[0]},A{tdoa3_pair[1]})' if tdoa3_pair else TDOA3_VARIABLE
-        fields.append(f'{label}={value}')
+        fields.append(f'{label}={value:>8}')
     return ' | '.join(fields)
 
 

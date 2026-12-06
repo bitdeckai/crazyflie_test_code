@@ -33,6 +33,11 @@ PowerShell 运行示例：
 
 import time
 import logging
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / 'cf_safe.py').exists())))
+import cf_safe  # noqa: E402,F401
 import cflib.crtp
 
 from cflib.crazyflie import Crazyflie
@@ -56,7 +61,7 @@ if __name__ == '__main__':
             print("Multi-ranger test started. Ctrl+C to stop.")
 
             try:
-                while True:
+                while scf.is_link_open():
                     print(
                         f"Front: {mr.front!s:>6} m | "
                         f"Back: {mr.back!s:>6} m | "

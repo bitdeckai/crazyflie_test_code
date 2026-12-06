@@ -28,6 +28,11 @@ PowerShell 示例：
 import logging
 import time
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / 'cf_safe.py').exists())))
+import cf_safe  # noqa: E402,F401
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
 from cflib.crazyflie.log import LogConfig

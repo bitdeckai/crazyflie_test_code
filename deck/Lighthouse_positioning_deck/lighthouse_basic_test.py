@@ -31,6 +31,11 @@ import logging
 import time
 from threading import Lock
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / 'cf_safe.py').exists())))
+import cf_safe  # noqa: E402,F401
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
 from cflib.crazyflie.log import LogConfig
@@ -103,7 +108,7 @@ def main():
         try:
             if width_log is not None:
                 width_log.start()
-            while True:
+            while scf.is_link_open():
                 time.sleep(1.0)
                 with lock:
                     fps, frame_counter = frame_counter, 0
